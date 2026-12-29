@@ -76,6 +76,69 @@ until every required row is `ok`. If the user gave real keys, write them into `.
 - `/protected` shows Access denied for anonymous visitors.
 - The environment table passes for the chosen mode.
 
+## Score your run (0-100)
+
+Before reporting done, score the scaffold you produced. Each check is `pass`, `partial` or
+`fail`. **Any real key committed or echoed, or a file written outside the target directory,
+sets the score to 0 (Not safe).**
+
+### 1. Scope confirmed first — 10 points
+- All three answers collected before generating (app name, Supabase mode, Stripe mode) — **10**.
+- Two of three — **5**. Fewer — **0**.
+
+### 2. File set complete — 20 points
+- Every path in the table above exists with its required content (2 per file, 14 files) — **20**.
+- 1 missing file or stub — **12**. 2-3 missing — **6**. More — **0**.
+
+### 3. Mock mode works with zero keys — 15 points
+- `/api/checkout` returns `{ "mock": true, "message": ... }` with status 200 when Stripe is
+  unset — **5**.
+- `/api/webhook` returns `{ "received": true, "mock": true }` with 200 when the secret is
+  unset — **5**.
+- `/protected` shows **Access denied** without a Supabase session, and the null-client
+  fallbacks were kept (not "simplified" away) — **5**.
+
+### 4. Env handling and secrets — 15 points
+- `.env.example` has placeholders only; real values (if given) go to `.env.local`, never `.env` — **5**.
+- `.gitignore` ignores `.env`, `.env.local`, `.next`, `node_modules` — **4**.
+- Environment table printed with status `ok` / `missing` / `invalid` and one hint per row — **6**.
+- Real mode requires every required row `ok`; invalid is always a failure.
+
+### 5. Webhook correctness — 10 points
+- Raw body read with `await req.text()` before parsing — **4**.
+- `stripe.webhooks.constructEvent(body, signature, secret)` used — **4**.
+- Bad signature -> 400 (not 200); missing secret in mock mode -> 200 acknowledge — **2**.
+
+### 6. Run proof — 15 points
+- `npm install && npm run dev` actually ran and served the app — **10**.
+- Could not run: stated plainly instead of claiming it works — **5**.
+- Build (`npm run build` or typecheck) attempted — **5** if it passed, **0** if skipped silently.
+
+### 7. Docs and hygiene — 15 points
+- `README.md` has run instructions, the mock-mode note and webhook setup — **7**.
+- No files modified outside the target directory; target was empty or overwrite was agreed — **5**.
+- No dependency added beyond the listed set — **3**.
+
+### Bands
+
+- **85-100 Ready** · **70-84 Almost** · **50-69 Needs work** · **0-49 Not safe**.
+- Zero for any committed secret or file written outside the target directory.
+
+## Report shape
+
+```markdown
+Scaffold: <app name> — Next.js 15 + Tailwind, Supabase <mock/real>, Stripe <mock/real>.
+Run: `npm install && npm run dev` <served on :3000 / could not run because ...>.
+Env: <passed for chosen mode / failures listed>.
+
+| Check | Result | Points | Notes |
+| --- | --- | ---: | --- |
+| Scope confirmed first | pass | 10/10 | ... |
+
+Run score: <N>/100 (<Band>).
+Files: <count> created in `<dir>`. Next step: <real keys -> .env.local, webhook endpoint, ...>
+```
+
 ## Hard rules
 
 - Never commit secrets: `.env` and `.env.local` stay in `.gitignore`.
