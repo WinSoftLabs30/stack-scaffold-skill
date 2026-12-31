@@ -91,7 +91,7 @@ that do the mechanical part:
   real mode until it passes, and prints the report
 
 Both are dependency-free and run as TypeScript on Node 22.6+. The paid edition is backed
-by 20 tests, including a generated app that was verified with `next build`. Paid edition on Agensi: https://www.agensi.io/skills/fullstack-app-scaffold-supabase-stripe-starter ($9, one-time).
+by 20 tests, including a generated app that was verified with `next build`. Paid edition on Agensi: https://www.agensi.io/r/WINSOFTLABS30?to=/skills/fullstack-app-scaffold-supabase-stripe-starter ($9, one-time).
 
 ## Honest limits
 
